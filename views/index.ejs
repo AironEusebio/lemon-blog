@@ -1,0 +1,34 @@
+<%- include('partials/header', { pageTitle: 'The Marginalia — writing on writing', currentUser, isSubscriber }) %>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="hero-eyebrow">A test blog for a Lemon Squeezy integration</p>
+    <h1>Notes on writing, editing,<br />and the discipline of cutting.</h1>
+    <p class="lede">Free posts for anyone. Locked posts for subscribers. This whole site exists to prove the subscription flow works end to end — read on to see both sides of the paywall.</p>
+    <div class="hero-actions">
+      <a href="#pricing" class="btn btn-primary">See plans</a>
+      <a href="#posts" class="btn btn-ghost">Browse posts</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/pricing', { currentUser, isSubscriber, checkoutUrls }) %>
+
+<section class="posts" id="posts">
+  <div class="wrap">
+    <% posts.forEach(function(post) { %>
+      <a href="/posts/<%= post.slug %>" class="post-card">
+        <div class="post-meta-row">
+          <span class="<%= post.locked ? 'tag-locked' : 'tag-free' %>">
+            <%= post.locked ? 'Subscribers' : 'Free' %>
+          </span>
+          <span><%= new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></span>
+        </div>
+        <h2 class="post-title"><%= post.title %></h2>
+        <p class="post-excerpt"><%= post.excerpt %></p>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

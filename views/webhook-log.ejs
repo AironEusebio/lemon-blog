@@ -1,0 +1,35 @@
+<%- include('partials/header', { pageTitle: 'Webhook log — The Marginalia', currentUser, isSubscriber }) %>
+
+<main class="account-page">
+  <div class="wrap">
+    <span class="test-badge">Debug page &mdash; not meant for production. Shows what's stored locally after Lemon Squeezy webhooks arrive.</span>
+    <h1 style="font-family: var(--serif); font-size: 1.8rem; margin: 0 0 18px;">Stored users &amp; subscriptions</h1>
+
+    <% if (!users.length) { %>
+      <p style="color: var(--ink-soft);">No users yet. Subscribe once on the homepage and this list will populate after the webhook arrives.</p>
+    <% } %>
+
+    <% users.forEach(function(u) { %>
+      <div class="account-card">
+        <p style="margin: 0 0 8px; font-weight: 600;"><%= u.email %></p>
+        <% if (u.subscription) { %>
+          <div class="kv">
+            <span>Status</span><strong><%= u.subscription.status || '—' %></strong>
+            <span>Active</span><strong><%= u.subscription.active ? 'Yes' : 'No' %></strong>
+            <span>Plan</span><strong><%= u.subscription.planName || '—' %></strong>
+            <span>Last event</span><strong><%= u.subscription.lastEvent || '—' %></strong>
+            <span>Updated</span><strong><%= u.subscription.updatedAt ? new Date(u.subscription.updatedAt).toLocaleString() : '—' %></strong>
+          </div>
+        <% } else { %>
+          <p style="color: var(--ink-soft); margin:0;">No subscription events received yet for this user.</p>
+        <% } %>
+      </div>
+    <% }) %>
+
+    <p style="color: var(--ink-soft); font-size: 0.85rem; margin-top: 20px;">
+      Tip: if this stays empty after subscribing, your webhook endpoint probably isn't reachable from the internet yet &mdash; see the README for exposing localhost with a tunnel.
+    </p>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

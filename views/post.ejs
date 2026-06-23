@@ -1,0 +1,49 @@
+<%- include('partials/header', { pageTitle: post.title + ' — The Marginalia', currentUser, isSubscriber }) %>
+
+<main class="post-page">
+  <div class="wrap">
+    <a href="/" class="back-link">&larr; Back to all posts</a>
+
+    <div class="post-meta-row">
+      <span class="<%= post.locked ? 'tag-locked' : 'tag-free' %>">
+        <%= post.locked ? 'Subscribers' : 'Free' %>
+      </span>
+      <span><%= new Date(post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></span>
+    </div>
+
+    <h1><%= post.title %></h1>
+
+    <% if (post.locked && !canRead) { %>
+      <div class="paywall-block">
+        <!-- Server-side truncation: only the first paragraph of the real
+             body is sent to the browser for non-subscribers. The CSS fade
+             below is decorative, not the security boundary — the rest of
+             the post genuinely never leaves the server for this request. -->
+        <div class="post-body paywall-fade">
+          <%- previewHtml %>
+        </div>
+        <div class="paywall-card">
+          <div class="paywall-lock">&#128274;</div>
+          <h3>The rest of this one's for subscribers</h3>
+          <p>
+            <% if (currentUser) { %>
+              You're signed in as <%= currentUser %>, but we don't see an active subscription on this account yet.
+            <% } else { %>
+              Enter your email below and subscribe to keep reading — monthly or annual, your call.
+            <% } %>
+          </p>
+          <div class="paywall-actions">
+            <a href="/#pricing" class="btn btn-primary">View plans</a>
+            <% if (!currentUser) { %><a href="/login" class="btn btn-ghost">I already subscribed</a><% } %>
+          </div>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="post-body">
+        <%- post.body %>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

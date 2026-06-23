@@ -1,0 +1,26 @@
+<!-- partials/header.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= pageTitle || 'The Marginalia' %></title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://app.lemonsqueezy.com/js/lemon.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap row">
+      <a href="/" class="brand">The Marginalia<span class="dot">.</span></a>
+      <nav class="header-nav">
+        <a href="/#pricing">Pricing</a>
+        <% if (currentUser) { %>
+          <a href="/account" class="account-pill <%= isSubscriber ? 'is-active' : '' %>">
+            <%= isSubscriber ? 'Subscriber · ' + currentUser : currentUser %>
+          </a>
+        <% } else { %>
+          <a href="/login" class="account-pill">Log in</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>

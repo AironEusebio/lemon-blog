@@ -1,0 +1,56 @@
+<%- include('partials/header', { pageTitle: 'Your account — The Marginalia', currentUser, isSubscriber }) %>
+
+<main class="account-page">
+  <div class="wrap" style="max-width: 560px;">
+    <h1 style="font-family: var(--serif); font-size: 1.8rem; margin: 0 0 22px;">Your account</h1>
+
+    <% if (justCheckedOut) { %>
+      <div class="notice success">
+        Checkout completed. Lemon Squeezy sends the subscription confirmation by webhook,
+        which usually lands within a few seconds &mdash; refresh this page if it still shows "no subscription" below.
+      </div>
+    <% } %>
+
+    <div class="account-card">
+      <p style="margin: 0 0 4px; color: var(--ink-soft); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em;">Signed in as</p>
+      <p style="margin: 0 0 18px; font-size: 1.1rem; font-weight: 600;"><%= currentUser %></p>
+
+      <% if (subscription && subscription.status) { %>
+        <div class="status-row">
+          <span class="status-dot <%= subscription.status %>"></span>
+          <strong style="text-transform: capitalize;"><%= subscription.status.replace('_', ' ') %></strong>
+        </div>
+        <div class="kv">
+          <span>Plan</span><strong><%= subscription.planName || '—' %></strong>
+          <% if (subscription.renewsAt) { %>
+            <span>Renews</span><strong><%= new Date(subscription.renewsAt).toLocaleDateString() %></strong>
+          <% } %>
+          <% if (subscription.endsAt) { %>
+            <span>Ends</span><strong><%= new Date(subscription.endsAt).toLocaleDateString() %></strong>
+          <% } %>
+          <% if (subscription.cardLastFour) { %>
+            <span>Card</span><strong>&bull;&bull;&bull;&bull; <%= subscription.cardLastFour %></strong>
+          <% } %>
+        </div>
+
+        <div style="margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <% if (subscription.customerPortalUrl) { %>
+            <a href="<%= subscription.customerPortalUrl %>" target="_blank" rel="noopener" class="btn btn-ghost btn-small">Manage subscription</a>
+          <% } %>
+          <% if (subscription.updatePaymentMethodUrl) { %>
+            <a href="<%= subscription.updatePaymentMethodUrl %>" target="_blank" rel="noopener" class="btn btn-ghost btn-small">Update payment method</a>
+          <% } %>
+        </div>
+      <% } else { %>
+        <p style="color: var(--ink-soft); margin: 0 0 16px;">No subscription on file yet for this email.</p>
+        <a href="/#pricing" class="btn btn-primary btn-small">View plans</a>
+      <% } %>
+    </div>
+
+    <form method="POST" action="/logout">
+      <button type="submit" class="btn btn-ghost btn-small">Log out</button>
+    </form>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

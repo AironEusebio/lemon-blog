@@ -1,0 +1,109 @@
+<!-- partials/pricing.ejs -->
+<!-- Expects: currentUser (email or null), checkoutUrls { monthly, annual } -->
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <h2>Subscribe to The Marginalia</h2>
+    <p class="sub">One subscription, billed monthly or annually. Cancel any time from your account page.</p>
+
+    <% if (!currentUser) { %>
+      <div class="email-gate">
+        <input type="email" id="gate-email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <p class="pricing-foot">Enter your email so we can match your subscription back to your account, then pick a plan below.</p>
+    <% } %>
+
+    <div class="plans">
+      <div class="plan">
+        <p class="plan-name">Monthly</p>
+        <p class="plan-price">$5<span> / month</span></p>
+        <p class="plan-note">Billed every month. Cancel any time.</p>
+        <ul>
+          <li>Full access to every locked post</li>
+          <li>New posts as soon as they're published</li>
+          <li>Cancel whenever, no questions asked</li>
+        </ul>
+        <button
+          class="btn btn-primary checkout-btn"
+          data-plan="monthly"
+          <% if (currentUser) { %>data-email="<%= currentUser %>"<% } %>
+        >Subscribe monthly</button>
+      </div>
+
+      <div class="plan is-best">
+        <span class="plan-badge">Save ~17%</span>
+        <p class="plan-name">Annual</p>
+        <p class="plan-price">$50<span> / year</span></p>
+        <p class="plan-note">Billed once a year. Works out to ~$4.17/mo.</p>
+        <ul>
+          <li>Everything in Monthly</li>
+          <li>Two months free compared to paying monthly</li>
+          <li>One less thing to think about all year</li>
+        </ul>
+        <button
+          class="btn btn-primary checkout-btn"
+          data-plan="annual"
+          <% if (currentUser) { %>data-email="<%= currentUser %>"<% } %>
+        >Subscribe annually</button>
+      </div>
+    </div>
+
+    <p class="pricing-foot">Test mode: use Lemon Squeezy's test card <strong>4242 4242 4242 4242</strong>, any future expiry, any CVC.</p>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var MONTHLY_URL = <%- JSON.stringify(checkoutUrls.monthly) %>;
+    var ANNUAL_URL = <%- JSON.stringify(checkoutUrls.annual) %>;
+
+    function getEmail(btn) {
+      var fromBtn = btn.getAttribute('data-email');
+      if (fromBtn) return fromBtn;
+      var input = document.getElementById('gate-email');
+      return input ? input.value.trim() : '';
+    }
+
+    function withEmail(baseUrl, email) {
+      if (!email) return baseUrl;
+      var url = new URL(baseUrl);
+      url.searchParams.set('checkout[email]', email);
+      url.searchParams.set('checkout[custom][user_email]', email);
+      return url.toString();
+    }
+
+    document.querySelectorAll('.checkout-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var email = getEmail(btn);
+        if (!email) {
+          var input = document.getElementById('gate-email');
+          if (input) {
+            input.focus();
+            input.style.borderColor = '#A33B2B';
+          }
+          return;
+        }
+        // Persist email locally (test app only) so /account and other
+        // pages can recognize the same browser without real auth.
+        document.cookie = 'pendingEmail=' + encodeURIComponent(email) + '; path=/; max-age=' + (60 * 60 * 24 * 30);
+
+        var plan = btn.getAttribute('data-plan');
+        var target = plan === 'annual' ? ANNUAL_URL : MONTHLY_URL;
+        var finalUrl = withEmail(target, email);
+
+        if (window.LemonSqueezy && window.LemonSqueezy.Url) {
+          window.LemonSqueezy.Url.Open(finalUrl);
+        } else {
+          window.location.href = finalUrl;
+        }
+      });
+    });
+
+    // Lemon Squeezy fires this on successful checkout inside the overlay.
+    // We use it to bounce to /account?from=checkout so the user lands
+    // somewhere that explains "your subscription is processing."
+    window.addEventListener('message', function (e) {
+      // lemon.js posts events; we don't strictly need to parse them for
+      // this test, the redirect_url param + webhook is the source of truth.
+    });
+  })();
+</script>

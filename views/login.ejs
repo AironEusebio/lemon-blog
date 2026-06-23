@@ -1,0 +1,26 @@
+<%- include('partials/header', { pageTitle: 'Log in — The Marginalia', currentUser: null, isSubscriber: false }) %>
+
+<main class="account-page">
+  <div class="wrap" style="max-width: 440px;">
+    <span class="test-badge">Test app — this "login" is just an email lookup, no password, for trying out the subscription flow.</span>
+    <h1 style="font-family: var(--serif); font-size: 1.8rem; margin: 0 0 8px;">Log in</h1>
+    <p style="color: var(--ink-soft); margin: 0 0 22px;">Enter the email you used at checkout. We'll look up your subscription status.</p>
+
+    <% if (error) { %>
+      <div class="notice warn"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/login" class="account-card" style="display:flex; flex-direction:column; gap:12px;">
+      <input
+        type="email"
+        name="email"
+        required
+        placeholder="you@example.com"
+        style="padding: 12px 14px; border: 1px solid var(--rule); border-radius: 4px; font-size: 0.95rem;"
+      />
+      <button type="submit" class="btn btn-primary">Continue</button>
+    </form>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
